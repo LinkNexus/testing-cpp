@@ -48,7 +48,7 @@ add_test(NAME tests COMMAND tests)
 include(FetchContent)
 FetchContent_Declare(testing_cpp
   GIT_REPOSITORY https://github.com/LinkNexus/testing-cpp.git
-  GIT_TAG        v1.0.0)
+  GIT_TAG        v1.0.1)
 FetchContent_MakeAvailable(testing_cpp)
 target_link_libraries(tests PRIVATE testing::main)
 ```

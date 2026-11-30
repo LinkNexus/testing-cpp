@@ -94,6 +94,8 @@ Other macros:
 | ------------------------- | ------------------------------------------------------------------------- |
 | `INFO("i = ", i)`         | Adds a note to any failure reported while the current scope is alive.     |
 | `CAPTURE(expr)`           | Shorthand for an INFO that prints `expr := <value>`.                      |
+
+Put at most one `INFO` or `CAPTURE` on a source line.
 | `FAIL(...)`               | Fails and abandons the test.                                              |
 | `FAIL_CHECK(...)`         | Fails and continues.                                                      |
 | `SKIP(...)`               | Stops the test and reports it as skipped (if nothing has failed yet).     |
@@ -185,6 +187,9 @@ After printing, the handler passes the signal to whatever handled it before.
 The exit status therefore doesn't change, and AddressSanitizer and UBSan
 reports still appear in full. Use `--no-crash-handler` to turn the handler off.
 It is a no-op under Emscripten.
+
+Under Emscripten, output is always plain (no colours and no in-place `[ RUN  ]`
+line), because node reports piped output as a terminal.
 
 An unexpected exception fails the test. It is reported at the test's own
 location, along with a note pointing at the last check that ran before the

@@ -723,7 +723,11 @@ inline int parse(int argc, char **argv, Options &options) {
 }
 
 inline bool stdout_is_terminal() {
-#if defined(TESTING_DETAIL_WINDOWS)
+#if defined(TESTING_DETAIL_EMSCRIPTEN)
+  // Under node, isatty(stdout) is true even when the output is piped, which
+  // would fill logs with colour codes and line rewrites. Always plain.
+  return false;
+#elif defined(TESTING_DETAIL_WINDOWS)
   return _isatty(_fileno(stdout)) != 0;
 #else
   return isatty(fileno(stdout)) != 0;
@@ -1039,8 +1043,10 @@ inline int run(int argc, char **argv) {
 #define TESTING_DETAIL_CAT2(a, b) a##b
 #define TESTING_DETAIL_CAT(a, b) TESTING_DETAIL_CAT2(a, b)
 
-// Passed explicitly (rather than as a default argument) so the reported
-// column is the start of the macro invocation, not its closing parenthesis.
+// The location of the check, passed explicitly from each macro. The line is
+// always the macro's line. The column depends on the compiler: GCC reports the
+// start of the macro invocation, clang its closing parenthesis (there is no
+// portable way to get the start column from inside a macro).
 #define TESTING_DETAIL_HERE ::std::source_location::current()
 
 /// Defines and self-registers a test. `name` must be a valid identifier and
@@ -1120,9 +1126,11 @@ inline int run(int argc, char **argv) {
 
 /// Adds a note to every failure reported while the enclosing scope is alive:
 ///     for (int i = 0; i < n; ++i) { INFO("i = ", i); CHECK(ok(i)); }
+/// At most one INFO or CAPTURE per source line: the hidden variable is named
+/// after __LINE__ (__COUNTER__ is a pedantic warning on recent clang).
 #define INFO(...)                                                              \
   const ::testing::detail::ScopedContext TESTING_DETAIL_CAT(                   \
-      testing_context_, __COUNTER__) {                                         \
+      testing_context_, __LINE__) {                                             \
     ::testing::detail::concat(__VA_ARGS__), TESTING_DETAIL_HERE                       \
   }
 /// INFO showing an expression and its value: `CAPTURE(i)` -> "i := 3".

@@ -47,7 +47,7 @@ add_test(NAME tests COMMAND tests)
 ```cmake
 include(FetchContent)
 FetchContent_Declare(testing_cpp
-  GIT_REPOSITORY https://github.com/<you>/testing-cpp.git
+  GIT_REPOSITORY https://github.com/LinkNexus/testing-cpp.git
   GIT_TAG        v1.0.0)
 FetchContent_MakeAvailable(testing_cpp)
 target_link_libraries(tests PRIVATE testing::main)
